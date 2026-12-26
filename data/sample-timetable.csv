@@ -1,0 +1,10 @@
+route_number,stop_name,stop_order,arrival_time
+R100,Ameerpet,2,05:45
+R100,Begumpet,3,06:00
+R100,Secunderabad Junction,4,06:20
+R100,Parade Grounds,5,25:99
+R999,Nowhere,1,06:00
+R100,Tarnaka,abc,06:30
+R100,Ameerpet,6,06:40
+R100,Lalaguda,3,06:35
+R100,"Rail Nilayam, Secunderabad",6,06:45

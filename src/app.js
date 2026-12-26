@@ -8,6 +8,7 @@ const busesRoutes = require('./routes/buses.routes');
 const routeStopsRoutes = require('./routes/routeStops.routes');
 const applicationsRoutes = require('./routes/applications.routes');
 const passesRoutes = require('./routes/passes.routes');
+const timetableRoutes = require('./routes/timetable.routes');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/v1/routes', routesRoutes);
 app.use('/api/v1/buses', busesRoutes);
 app.use('/api/v1/applications', applicationsRoutes);
 app.use('/api/v1/passes', passesRoutes);
+app.use('/api/v1/timetable', timetableRoutes);
 app.use('/api/v1', routeStopsRoutes);
 
 app.use((req, res) => {
