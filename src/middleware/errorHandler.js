@@ -4,18 +4,21 @@ const { logError } = require('../utils/logger');
 module.exports = (err, req, res, next) => {
   let status = err.statusCode || 500;
   let message = err.message || 'Internal server error';
+  let details = err.details;
 
   if (err.type === 'entity.parse.failed') {
     status = 400;
     message = 'Invalid JSON body';
-  } else if (err.code && String(err.code).startsWith('SQLITE_CONSTRAINT')) {
-    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE' || err.code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
-      status = 409;
-      message = 'Duplicate value';
-    } else {
-      status = 400;
-      message = 'Constraint failed: a related record is missing or a value is not allowed';
-    }
+  } else if (err.name === 'ValidationError' && err.errors) {
+    status = 400;
+    message = 'Validation failed';
+    details = Object.values(err.errors).map((e) => e.message);
+  } else if (err.name === 'CastError') {
+    status = 400;
+    message = 'Invalid value for ' + err.path;
+  } else if (err.code === 11000) {
+    status = 409;
+    message = 'Duplicate value';
   }
 
   logError(
@@ -29,6 +32,6 @@ module.exports = (err, req, res, next) => {
   }
 
   const body = { success: false, message };
-  if (err.details) body.details = err.details;
+  if (details) body.details = details;
   res.status(status).json(body);
 };

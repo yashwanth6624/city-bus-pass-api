@@ -1,8 +1,8 @@
-const db = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success, created, noContent } = require('../utils/response');
-const { parseId, checkEnum, checkNumber, failIfErrors } = require('../utils/validate');
+const { parseObjectId, checkEnum, checkObjectId, failIfErrors } = require('../utils/validate');
+const { PassApplication, Pass } = require('../models');
 const { findRoute } = require('./routes.controller');
 const { newPassNumber, writePassFile, removePassFile } = require('../utils/passFile');
 
@@ -11,142 +11,147 @@ const STATUSES = ['pending', 'approved', 'rejected'];
 const PASS_DAYS = 30;
 const isStaff = (user) => ['admin', 'depot_clerk'].includes(user.role);
 
-const APP_SELECT = `SELECT a.*, u.name AS applicant_name, r.route_number
-  FROM pass_applications a
-  JOIN users u ON u.id = a.user_id
-  JOIN routes r ON r.id = a.route_id`;
+const populateApp = (query) => query.populate('user', 'name email').populate('route');
 
-const addDays = (dateStr, days) => {
-  const d = new Date(dateStr + 'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
+// Keeps the same flat response shape as before
+const present = (a) => ({
+  id: String(a._id),
+  user_id: String(a.user._id),
+  applicant_name: a.user.name,
+  route_id: String(a.route._id),
+  route_number: a.route.route_number,
+  type: a.type,
+  status: a.status,
+  applied_at: a.applied_at,
+  reviewed_by: a.reviewed_by ? String(a.reviewed_by) : null,
+  reviewed_at: a.reviewed_at
+});
 
-const findApplication = (id, user) => {
-  const row = db.prepare(APP_SELECT + ' WHERE a.id = ?').get(id);
-  if (!row) throw new ApiError(404, 'Application not found');
-  if (!isStaff(user) && row.user_id !== user.id) {
+const findApplication = async (id, user) => {
+  const app = await populateApp(PassApplication.findById(parseObjectId(id)));
+  if (!app) throw new ApiError(404, 'Application not found');
+  if (!isStaff(user) && String(app.user._id) !== user.id) {
     throw new ApiError(403, 'You can only access your own applications');
   }
-  return row;
+  return app;
 };
 
-const validateApplication = (b, userId, excludeId = 0) => {
+const validateApplication = async (b, userId, excludeId) => {
   const errors = [];
-  checkNumber(b, 'route_id', errors, { required: true, min: 1, integer: true });
+  checkObjectId(b, 'route_id', errors, { required: true });
   checkEnum(b, 'type', TYPES, errors);
   failIfErrors(errors);
-  findRoute(b.route_id);
+  await findRoute(b.route_id);
   const type = b.type || 'new';
-  if (type === 'renewal') {
-    const has = db.prepare('SELECT id FROM passes WHERE user_id = ? AND route_id = ? LIMIT 1').get(userId, b.route_id);
-    if (!has) throw new ApiError(400, 'A renewal needs an existing pass on this route');
+  if (type === 'renewal' && !(await Pass.exists({ user: userId, route: b.route_id }))) {
+    throw new ApiError(400, 'A renewal needs an existing pass on this route');
   }
-  const pending = db
-    .prepare("SELECT id FROM pass_applications WHERE user_id = ? AND route_id = ? AND status = 'pending' AND id != ?")
-    .get(userId, b.route_id, excludeId);
-  if (pending) throw new ApiError(409, 'You already have a pending application for this route');
+  const pending = { user: userId, route: b.route_id, status: 'pending' };
+  if (excludeId) pending._id = { $ne: excludeId };
+  if (await PassApplication.exists(pending)) {
+    throw new ApiError(409, 'You already have a pending application for this route');
+  }
   return { routeId: b.route_id, type };
 };
 
+const addDays = (date, days) => new Date(date.getTime() + days * 86400000);
+const day = (date) => date.toISOString().slice(0, 10);
+
 exports.createApplication = asyncHandler(async (req, res) => {
-  const { routeId, type } = validateApplication(req.body || {}, req.user.id);
-  const info = db
-    .prepare('INSERT INTO pass_applications (user_id, route_id, type) VALUES (?, ?, ?)')
-    .run(req.user.id, routeId, type);
-  created(res, findApplication(info.lastInsertRowid, req.user), 'Application submitted');
+  const { routeId, type } = await validateApplication(req.body || {}, req.user.id);
+  const doc = await PassApplication.create({ user: req.user.id, route: routeId, type });
+  created(res, present(await findApplication(String(doc._id), req.user)), 'Application submitted');
 });
 
 exports.listApplications = asyncHandler(async (req, res) => {
-  const where = [];
-  const params = [];
-  if (!isStaff(req.user)) {
-    where.push('a.user_id = ?');
-    params.push(req.user.id);
-  }
+  const filter = {};
+  if (!isStaff(req.user)) filter.user = req.user.id;
   if (req.query.status !== undefined) {
     if (!STATUSES.includes(req.query.status)) {
       throw new ApiError(400, 'status must be one of: ' + STATUSES.join(', '));
     }
-    where.push('a.status = ?');
-    params.push(req.query.status);
+    filter.status = req.query.status;
   }
-  const sql = APP_SELECT + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY a.id DESC';
-  success(res, db.prepare(sql).all(...params));
+  const apps = await populateApp(PassApplication.find(filter).sort({ _id: -1 }));
+  success(res, apps.map(present));
 });
 
 exports.getApplication = asyncHandler(async (req, res) => {
-  success(res, findApplication(parseId(req.params.id), req.user));
+  success(res, present(await findApplication(req.params.id, req.user)));
 });
 
 exports.updateApplication = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  const app = findApplication(id, req.user);
+  const app = await findApplication(req.params.id, req.user);
   if (app.status !== 'pending') throw new ApiError(409, 'Only pending applications can be changed');
-  const { routeId, type } = validateApplication(req.body || {}, req.user.id, id);
-  db.prepare('UPDATE pass_applications SET route_id = ?, type = ? WHERE id = ?').run(routeId, type, id);
-  success(res, findApplication(id, req.user), 'Application updated');
+  const { routeId, type } = await validateApplication(req.body || {}, req.user.id, app._id);
+  await PassApplication.updateOne({ _id: app._id }, { route: routeId, type });
+  success(res, present(await findApplication(req.params.id, req.user)), 'Application updated');
 });
 
 exports.deleteApplication = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  const app = findApplication(id, req.user);
+  const app = await findApplication(req.params.id, req.user);
   if (app.status !== 'pending') throw new ApiError(409, 'Only pending applications can be deleted');
-  db.prepare('DELETE FROM pass_applications WHERE id = ?').run(id);
+  await PassApplication.deleteOne({ _id: app._id });
   noContent(res);
 });
 
 // Approve or reject. Approval issues a pass and writes the pass text file.
 exports.reviewApplication = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
   const b = req.body || {};
   const errors = [];
   checkEnum(b, 'decision', ['approved', 'rejected'], errors, { required: true });
   failIfErrors(errors);
 
-  const app = findApplication(id, req.user);
+  const app = await findApplication(req.params.id, req.user);
   if (app.status !== 'pending') throw new ApiError(409, 'Application has already been ' + app.status);
 
-  const markReviewed = db.prepare(
-    "UPDATE pass_applications SET status = ?, reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'"
+  // Atomic claim: only one reviewer can move the application out of "pending"
+  const claimed = await PassApplication.findOneAndUpdate(
+    { _id: app._id, status: 'pending' },
+    { status: b.decision, reviewed_by: req.user.id, reviewed_at: new Date() }
   );
+  if (!claimed) throw new ApiError(409, 'Application has already been reviewed');
 
   if (b.decision === 'rejected') {
-    if (markReviewed.run('rejected', req.user.id, id).changes === 0) {
-      throw new ApiError(409, 'Application has already been reviewed');
-    }
-    return success(res, findApplication(id, req.user), 'Application rejected');
+    return success(res, present(await findApplication(req.params.id, req.user)), 'Application rejected');
   }
 
-  const route = findRoute(app.route_id);
-  const holder = db.prepare('SELECT name, email FROM users WHERE id = ?').get(app.user_id);
-  const today = new Date().toISOString().slice(0, 10);
-
-  // A renewal starts when the previous pass ends
-  let validFrom = today;
-  if (app.type === 'renewal') {
-    const last = db.prepare('SELECT MAX(valid_until) AS d FROM passes WHERE user_id = ? AND route_id = ?').get(app.user_id, app.route_id).d;
-    if (last && last > today) validFrom = last;
-  }
-  const pass = { pass_number: newPassNumber(), valid_from: validFrom, valid_until: addDays(validFrom, PASS_DAYS) };
-
-  // 1. write the file (async), 2. save to the database in one transaction,
-  // 3. if the database step fails, remove the file again
-  await writePassFile(pass, holder, route, req.user);
+  const passNumber = newPassNumber();
+  let pass;
   try {
-    db.transaction(() => {
-      if (markReviewed.run('approved', req.user.id, id).changes === 0) {
-        throw new ApiError(409, 'Application has already been reviewed');
-      }
-      db.prepare(
-        'INSERT INTO passes (pass_number, application_id, user_id, route_id, valid_from, valid_until) VALUES (?, ?, ?, ?, ?, ?)'
-      ).run(pass.pass_number, id, app.user_id, app.route_id, pass.valid_from, pass.valid_until);
-    })();
+    const today = new Date(day(new Date()) + 'T00:00:00.000Z');
+    let validFrom = today;
+    if (app.type === 'renewal') {
+      const last = await Pass.findOne({ user: app.user._id, route: app.route._id }).sort({ valid_until: -1 });
+      if (last && last.valid_until > today) validFrom = last.valid_until;
+    }
+    const validUntil = addDays(validFrom, PASS_DAYS);
+
+    // 1. write the pass file (async fs promises)  2. save the pass in MongoDB
+    await writePassFile(
+      { pass_number: passNumber, valid_from: day(validFrom), valid_until: day(validUntil) },
+      app.user,
+      app.route,
+      req.user
+    );
+    pass = await Pass.create({
+      pass_number: passNumber,
+      application: app._id,
+      user: app.user._id,
+      route: app.route._id,
+      valid_from: validFrom,
+      valid_until: validUntil
+    });
   } catch (err) {
-    await removePassFile(pass.pass_number);
+    // undo: the application goes back to pending and the file is removed
+    await PassApplication.updateOne({ _id: app._id }, { status: 'pending', reviewed_by: null, reviewed_at: null });
+    await removePassFile(passNumber);
     throw err;
   }
 
-  const issued = db.prepare('SELECT * FROM passes WHERE pass_number = ?').get(pass.pass_number);
-  success(res, { application: findApplication(id, req.user), pass: issued }, 'Application approved, pass issued');
+  success(
+    res,
+    { application: present(await findApplication(req.params.id, req.user)), pass },
+    'Application approved, pass issued'
+  );
 });

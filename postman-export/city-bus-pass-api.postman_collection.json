@@ -111,6 +111,18 @@
     {
       "key": "tlSuffix",
       "value": ""
+    },
+    {
+      "key": "qNumber",
+      "value": ""
+    },
+    {
+      "key": "qNumberLower",
+      "value": ""
+    },
+    {
+      "key": "qRouteId",
+      "value": ""
     }
   ],
   "item": [
@@ -901,13 +913,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/stops/999999",
+              "raw": "{{baseUrl}}/stops/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "stops",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -1144,13 +1156,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/stops/999999",
+              "raw": "{{baseUrl}}/stops/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "stops",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -1533,13 +1545,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/routes/999999",
+              "raw": "{{baseUrl}}/routes/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "routes",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -1677,7 +1689,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"stop_id\":{{helperStopId}},\"stop_order\":1,\"arrival_time\":\"06:00\"}",
+              "raw": "{\"stop_id\":\"{{helperStopId}}\",\"stop_order\":1,\"arrival_time\":\"06:00\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1725,7 +1737,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"stop_id\":{{helperStopId}},\"stop_order\":2}",
+              "raw": "{\"stop_id\":\"{{helperStopId}}\",\"stop_order\":2}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1773,7 +1785,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"stop_id\":999999,\"stop_order\":3}",
+              "raw": "{\"stop_id\":\"000000000000000000000000\",\"stop_order\":3}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1869,7 +1881,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"stop_id\":{{helperStopId}},\"stop_order\":5}",
+              "raw": "{\"stop_id\":\"{{helperStopId}}\",\"stop_order\":5}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1973,13 +1985,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/routes/999999/stops",
+              "raw": "{{baseUrl}}/routes/000000000000000000000000/stops",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "routes",
-                "999999",
+                "000000000000000000000000",
                 "stops"
               ]
             }
@@ -2176,13 +2188,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/routes/999999",
+              "raw": "{{baseUrl}}/routes/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "routes",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -2509,13 +2521,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/buses/999999",
+              "raw": "{{baseUrl}}/buses/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "buses",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -2704,13 +2716,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/buses/999999",
+              "raw": "{{baseUrl}}/buses/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "buses",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -2842,7 +2854,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2888,7 +2900,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2980,7 +2992,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":999999}",
+              "raw": "{\"route_id\":\"000000000000000000000000\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3026,7 +3038,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3068,7 +3080,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3114,7 +3126,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"renewal\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"renewal\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3213,13 +3225,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/applications/999999",
+              "raw": "{{baseUrl}}/applications/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "applications",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -3262,7 +3274,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3309,7 +3321,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3441,13 +3453,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/applications/999999/review",
+              "raw": "{{baseUrl}}/applications/000000000000000000000000/review",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "applications",
-                "999999",
+                "000000000000000000000000",
                 "review"
               ]
             },
@@ -3598,7 +3610,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3679,7 +3691,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"renewal\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"renewal\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3774,7 +3786,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"route_id\":{{appRouteId}},\"type\":\"new\"}",
+              "raw": "{\"route_id\":\"{{appRouteId}}\",\"type\":\"new\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3946,13 +3958,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/passes/999999",
+              "raw": "{{baseUrl}}/passes/000000000000000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "passes",
-                "999999"
+                "000000000000000000000000"
               ]
             }
           }
@@ -4639,6 +4651,478 @@
               "path": [
                 "routes",
                 "{{tlRouteId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Route query",
+      "item": [
+        {
+          "name": "0 Create route for query tests",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var n = \"Q\" + (Date.now() % 100000000); pm.collectionVariables.set(\"qNumber\", n); pm.collectionVariables.set(\"qNumberLower\", n.toLowerCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.collectionVariables.set(\"qRouteId\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clerkToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"route_number\":\"{{qNumber}}\",\"name\":\"Query Test Route\",\"depot\":\"Query Depot\",\"bus_type\":\"ac\",\"length_km\":1000,\"first_departure\":\"04:30\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1 Search is case-insensitive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.test(\"finds the route with a lower-case search\", function () { var i = pm.response.json().data.items; pm.expect(i.length).to.be.above(0); pm.expect(i[0].route_number).to.eql(pm.collectionVariables.get(\"qNumber\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?search={{qNumberLower}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "{{qNumberLower}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2 Filter by depot and bus type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.test(\"every item matches the filters\", function () { var i = pm.response.json().data.items; pm.expect(i.length).to.be.above(0); i.forEach(function (r) { pm.expect(r.depot).to.eql(\"Query Depot\"); pm.expect(r.bus_type).to.eql(\"ac\"); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?depot=query%20depot&bus_type=ac",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "depot",
+                  "value": "query%20depot"
+                },
+                {
+                  "key": "bus_type",
+                  "value": "ac"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3 Sort by length, longest first",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.test(\"sorted descending\", function () { var i = pm.response.json().data.items; for (var k = 1; k < i.length; k++) { pm.expect(i[k - 1].length_km).to.be.at.least(i[k].length_km); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?sort=-length_km&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "-length_km"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4 Pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });",
+                  "pm.test(\"one item per page with totals\", function () { var d = pm.response.json().data; pm.expect(d.items.length).to.eql(1); pm.expect(d.pagination.limit).to.eql(1); pm.expect(d.pagination.total).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?page=1&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5 Search, filter, sort and page together",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success flag is true\", function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?search=query&depot=Query%20Depot&sort=first_departure&page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "query"
+                },
+                {
+                  "key": "depot",
+                  "value": "Query%20Depot"
+                },
+                {
+                  "key": "sort",
+                  "value": "first_departure"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6 Invalid sort",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"success flag is false\", function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?sort=banana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "banana"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7 Invalid limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"success flag is false\", function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "8 Invalid bus type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"success flag is false\", function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{commuterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes?bus_type=rocket",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "bus_type",
+                  "value": "rocket"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9 Query without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"success flag is false\", function () { pm.expect(pm.response.json().success).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/routes?page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10 Delete query test route",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/routes/{{qRouteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "routes",
+                "{{qRouteId}}"
               ]
             }
           }

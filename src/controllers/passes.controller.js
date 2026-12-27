@@ -1,38 +1,51 @@
-const db = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success, noContent } = require('../utils/response');
-const { parseId, checkEnum, failIfErrors } = require('../utils/validate');
+const { parseObjectId, checkEnum, failIfErrors } = require('../utils/validate');
+const { Pass } = require('../models');
 const { readPassFile, removePassFile } = require('../utils/passFile');
 
 const isStaff = (user) => ['admin', 'depot_clerk'].includes(user.role);
+const day = (date) => date.toISOString().slice(0, 10);
 
-const PASS_SELECT = `SELECT p.*, u.name AS holder_name, r.route_number, r.name AS route_name
-  FROM passes p
-  JOIN users u ON u.id = p.user_id
-  JOIN routes r ON r.id = p.route_id`;
+const populatePass = (query) => query.populate('user', 'name').populate('route', 'route_number name');
 
-const findPass = (id, user) => {
-  const row = db.prepare(PASS_SELECT + ' WHERE p.id = ?').get(id);
-  if (!row) throw new ApiError(404, 'Pass not found');
-  if (!isStaff(user) && row.user_id !== user.id) throw new ApiError(403, 'You can only access your own passes');
-  return row;
+const present = (p) => ({
+  id: String(p._id),
+  pass_number: p.pass_number,
+  application_id: String(p.application),
+  user_id: String(p.user._id),
+  holder_name: p.user.name,
+  route_id: String(p.route._id),
+  route_number: p.route.route_number,
+  route_name: p.route.name,
+  valid_from: day(p.valid_from),
+  valid_until: day(p.valid_until),
+  status: p.status
+});
+
+const findPass = async (id, user) => {
+  const pass = await populatePass(Pass.findById(parseObjectId(id)));
+  if (!pass) throw new ApiError(404, 'Pass not found');
+  if (!isStaff(user) && String(pass.user._id) !== user.id) {
+    throw new ApiError(403, 'You can only access your own passes');
+  }
+  return pass;
 };
 
 exports.listPasses = asyncHandler(async (req, res) => {
-  const rows = isStaff(req.user)
-    ? db.prepare(PASS_SELECT + ' ORDER BY p.id DESC').all()
-    : db.prepare(PASS_SELECT + ' WHERE p.user_id = ? ORDER BY p.id DESC').all(req.user.id);
-  success(res, rows);
+  const filter = isStaff(req.user) ? {} : { user: req.user.id };
+  const passes = await populatePass(Pass.find(filter).sort({ _id: -1 }));
+  success(res, passes.map(present));
 });
 
 exports.getPass = asyncHandler(async (req, res) => {
-  success(res, findPass(parseId(req.params.id), req.user));
+  success(res, present(await findPass(req.params.id, req.user)));
 });
 
 // Reads the pass text file from disk with fs promises
 exports.getPassFile = asyncHandler(async (req, res) => {
-  const pass = findPass(parseId(req.params.id), req.user);
+  const pass = await findPass(req.params.id, req.user);
   let text;
   try {
     text = await readPassFile(pass.pass_number);
@@ -44,20 +57,18 @@ exports.getPassFile = asyncHandler(async (req, res) => {
 });
 
 exports.updatePassStatus = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  findPass(id, req.user);
+  const pass = await findPass(req.params.id, req.user);
   const b = req.body || {};
   const errors = [];
   checkEnum(b, 'status', ['active', 'expired'], errors, { required: true });
   failIfErrors(errors);
-  db.prepare('UPDATE passes SET status = ? WHERE id = ?').run(b.status, id);
-  success(res, findPass(id, req.user), 'Pass updated');
+  await Pass.updateOne({ _id: pass._id }, { status: b.status });
+  success(res, present(await findPass(req.params.id, req.user)), 'Pass updated');
 });
 
 exports.deletePass = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  const pass = findPass(id, req.user);
-  db.prepare('DELETE FROM passes WHERE id = ?').run(id);
+  const pass = await findPass(req.params.id, req.user);
+  await Pass.deleteOne({ _id: pass._id });
   await removePassFile(pass.pass_number);
   noContent(res);
 });

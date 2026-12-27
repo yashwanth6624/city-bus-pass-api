@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const db = require('../config/db');
+const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -14,10 +14,11 @@ const protect = asyncHandler(async (req, res, next) => {
   } catch (err) {
     throw new ApiError(401, err.name === 'TokenExpiredError' ? 'Token expired' : 'Invalid token');
   }
+  if (!/^[a-f\d]{24}$/i.test(String(payload.id))) throw new ApiError(401, 'Invalid token');
 
-  const user = db.prepare('SELECT id, name, email, role FROM users WHERE id = ?').get(payload.id);
+  const user = await User.findById(payload.id);
   if (!user) throw new ApiError(401, 'User no longer exists');
-  req.user = user;
+  req.user = { id: String(user._id), name: user.name, email: user.email, role: user.role };
   next();
 });
 

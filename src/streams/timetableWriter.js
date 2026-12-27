@@ -1,10 +1,10 @@
 const fs = require('fs');
 const { Writable } = require('stream');
-const db = require('../config/db');
+const { Route, Stop, RouteStop } = require('../models');
 
 const quote = (text) => '"' + String(text).replace(/"/g, '""') + '"';
 
-// Writable: saves good rows to SQLite and writes bad rows to the rejects file
+// Writable: saves good rows to MongoDB and writes bad rows to the rejects file
 class TimetableWriter extends Writable {
   constructor(rejectsPath) {
     super({ objectMode: true });
@@ -12,39 +12,46 @@ class TimetableWriter extends Writable {
     this.rejected = 0;
     this.routeIds = new Map();
 
-    this.findRoute = db.prepare('SELECT id FROM routes WHERE route_number = ?');
-    this.findStop = db.prepare('SELECT id FROM stops WHERE name = ?');
-    this.addStop = db.prepare('INSERT INTO stops (name) VALUES (?)');
-    this.addLink = db.prepare('INSERT INTO route_stops (route_id, stop_id, stop_order, arrival_time) VALUES (?, ?, ?, ?)');
-    // one transaction per row: a new stop is rolled back if the link fails
-    this.saveRow = db.transaction((routeId, stopName, order, time) => {
-      const existing = this.findStop.get(stopName);
-      const stopId = existing ? existing.id : this.addStop.run(stopName).lastInsertRowid;
-      this.addLink.run(routeId, stopId, order, time);
-    });
-
     this.rejectStream = fs.createWriteStream(rejectsPath, { flags: 'w' });
     this.rejectStream.on('error', (err) => this.destroy(err));
     this.rejectStream.write('line,reason,raw_row\n');
   }
 
   // returns null when the row was saved, or the reason it was rejected
-  handle(row) {
+  async handle(row) {
     if (row.error) return row.error;
 
     let routeId = this.routeIds.get(row.routeNumber);
     if (routeId === undefined) {
-      const found = this.findRoute.get(row.routeNumber);
-      routeId = found ? found.id : null;
+      const route = await Route.findOne({ route_number: row.routeNumber }).select('_id').lean();
+      routeId = route ? route._id : null;
       this.routeIds.set(row.routeNumber, routeId);
     }
     if (routeId === null) return 'route not found';
 
+    let stop = await Stop.findOne({ name: row.stopName });
+    let createdNew = false;
+    if (!stop) {
+      try {
+        stop = await Stop.create({ name: row.stopName });
+        createdNew = true;
+      } catch (err) {
+        if (err.code !== 11000) throw err;
+        stop = await Stop.findOne({ name: row.stopName });
+      }
+    }
+
     try {
-      this.saveRow(routeId, row.stopName, row.order, row.time);
+      await RouteStop.create({
+        route: routeId,
+        stop: stop._id,
+        stop_order: row.order,
+        arrival_time: row.time || undefined
+      });
     } catch (err) {
-      if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') return 'stop or stop order already used on this route';
-      if (String(err.code || '').startsWith('SQLITE_CONSTRAINT')) return 'database constraint failed';
+      if (createdNew) await Stop.deleteOne({ _id: stop._id }); // do not leave an unused new stop behind
+      if (err.code === 11000) return 'stop or stop order already used on this route';
+      if (err.name === 'ValidationError') return 'database validation failed';
       throw err;
     }
     this.imported += 1;
@@ -52,18 +59,15 @@ class TimetableWriter extends Writable {
   }
 
   _write(row, encoding, callback) {
-    let reason;
-    try {
-      reason = this.handle(row);
-    } catch (err) {
-      return callback(err);
-    }
-    if (reason === null) return callback();
-
-    this.rejected += 1;
-    const ok = this.rejectStream.write([row.lineNo, quote(reason), quote(row.raw)].join(',') + '\n');
-    if (ok) callback();
-    else this.rejectStream.once('drain', () => callback());
+    this.handle(row)
+      .then((reason) => {
+        if (reason === null) return callback();
+        this.rejected += 1;
+        const ok = this.rejectStream.write([row.lineNo, quote(reason), quote(row.raw)].join(',') + '\n');
+        if (ok) return callback();
+        this.rejectStream.once('drain', () => callback());
+      })
+      .catch(callback);
   }
 
   _final(callback) {

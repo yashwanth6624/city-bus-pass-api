@@ -2,6 +2,8 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
+const mongoose = require('mongoose');
+const { connectMongo } = require('../config/mongo');
 const LineSplitter = require('./lineSplitter');
 const TimetableParser = require('./timetableParser');
 const TimetableWriter = require('./timetableWriter');
@@ -26,10 +28,12 @@ if (require.main === module) {
     console.log('Usage: node src/streams/importTimetable.js <file.csv>');
     process.exit(1);
   }
-  importTimetable(fs.createReadStream(file))
+  connectMongo()
+    .then(() => importTimetable(fs.createReadStream(file)))
     .then((result) => console.log(result))
     .catch((err) => {
       console.error('Import failed: ' + err.message);
-      process.exit(1);
-    });
+      process.exitCode = 1;
+    })
+    .finally(() => mongoose.disconnect());
 }

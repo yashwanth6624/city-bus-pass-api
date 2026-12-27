@@ -1,8 +1,8 @@
-const db = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success, created, noContent } = require('../utils/response');
-const { parseId, checkString, failIfErrors } = require('../utils/validate');
+const { parseObjectId, checkString, failIfErrors } = require('../utils/validate');
+const { Stop, RouteStop } = require('../models');
 
 const validateStop = (body) => {
   const errors = [];
@@ -11,46 +11,42 @@ const validateStop = (body) => {
   failIfErrors(errors);
 };
 
-const findStop = (id) => {
-  const stop = db.prepare('SELECT * FROM stops WHERE id = ?').get(id);
+const findStop = async (id) => {
+  const stop = await Stop.findById(parseObjectId(id));
   if (!stop) throw new ApiError(404, 'Stop not found');
   return stop;
 };
 
 exports.listStops = asyncHandler(async (req, res) => {
-  const stops = db.prepare('SELECT * FROM stops ORDER BY name').all();
-  success(res, stops);
+  success(res, await Stop.find().sort({ name: 1 }));
 });
 
 exports.getStop = asyncHandler(async (req, res) => {
-  success(res, findStop(parseId(req.params.id)));
+  success(res, await findStop(req.params.id));
 });
 
 exports.createStop = asyncHandler(async (req, res) => {
-  const body = req.body || {};
-  validateStop(body);
-  const area = body.area ? body.area.trim() : null;
-  const info = db
-    .prepare('INSERT INTO stops (name, area) VALUES (?, ?)')
-    .run(body.name.trim(), area);
-  created(res, findStop(info.lastInsertRowid), 'Stop created');
+  const b = req.body || {};
+  validateStop(b);
+  const stop = await Stop.create({ name: b.name.trim(), area: b.area ? b.area.trim() : undefined });
+  created(res, stop, 'Stop created');
 });
 
 exports.updateStop = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  findStop(id);
-  const body = req.body || {};
-  validateStop(body);
-  const area = body.area ? body.area.trim() : null;
-  db.prepare('UPDATE stops SET name = ?, area = ? WHERE id = ?').run(body.name.trim(), area, id);
-  success(res, findStop(id), 'Stop updated');
+  const stop = await findStop(req.params.id);
+  const b = req.body || {};
+  validateStop(b);
+  stop.name = b.name.trim();
+  stop.area = b.area ? b.area.trim() : undefined;
+  await stop.save();
+  success(res, stop, 'Stop updated');
 });
 
 exports.deleteStop = asyncHandler(async (req, res) => {
-  const id = parseId(req.params.id);
-  findStop(id);
-  const used = db.prepare('SELECT COUNT(*) AS n FROM route_stops WHERE stop_id = ?').get(id).n;
-  if (used > 0) throw new ApiError(409, 'Stop is used by a route and cannot be deleted');
-  db.prepare('DELETE FROM stops WHERE id = ?').run(id);
+  const stop = await findStop(req.params.id);
+  if (await RouteStop.exists({ stop: stop._id })) {
+    throw new ApiError(409, 'Stop is used by a route and cannot be deleted');
+  }
+  await stop.deleteOne();
   noContent(res);
 });

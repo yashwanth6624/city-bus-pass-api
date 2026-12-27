@@ -4,7 +4,7 @@ REST API for bus routes and stops, monthly pass applications with approval, and 
 Backend Development Fundamentals, Section 307, Learning Group 2.
 
 Phase 1 (tag `v1-sqlite`): Node.js, Express, SQLite (better-sqlite3).
-Phase 2 (tag `v2-mongodb`): MongoDB with Mongoose. Added after the MongoDB port.
+Phase 2 (tag `v2-mongodb`): MongoDB with Mongoose. The current application uses MongoDB.
 
 ## Setup
 
@@ -12,15 +12,15 @@ Requirements: Node.js 20 or newer and npm.
 
 1. Clone the repository and open the folder.
 2. Install packages: `npm install`
-3. The packages bcrypt and better-sqlite3 ship prebuilt binaries, so no C++ build tools are needed. The included .npmrc file turns off install scripts, so npm install works on a clean machine.
-4. Copy `.env.example` to `.env` and set your own `JWT_SECRET`.
+3. Create a MongoDB database and obtain a connection URI.
+4. Copy `.env.example` to `.env`, set your own `JWT_SECRET` and your `MONGODB_URI` (MongoDB Atlas, and allow your IP address under Network Access).
 5. Create the staff accounts (public registration only creates commuters):
    - `node src/utils/seedUser.js "Admin User" admin@buspass.com Admin@12345 admin`
    - `node src/utils/seedUser.js "Depot Clerk" clerk@buspass.com Clerk@12345 depot_clerk`
 6. Start the server: `npm run dev` (or `npm start`). It listens on http://localhost:3000
 7. Check it works: open http://localhost:3000/health
 
-The SQLite database file (`data/buspass.db`), the `logs/` folder and the `passes/` folder are created automatically.
+The `logs/` folder and the `passes/` folder are created automatically where required.
 
 ## Environment variables
 
@@ -29,7 +29,7 @@ The SQLite database file (`data/buspass.db`), the `logs/` folder and the `passes
 | PORT | Port the server listens on | 3000 |
 | JWT_SECRET | Secret used to sign login tokens (keep private) | a long random text |
 | JWT_EXPIRES_IN | Token lifetime | 1h |
-| DB_PATH | SQLite database file | ./data/buspass.db |
+| MONGODB_URI | MongoDB connection URI | mongodb://localhost:27017/buspass |
 
 ## Roles
 
@@ -109,3 +109,23 @@ When a clerk approves an application, a pass is stored in the database and a tex
 
 Import `postman-export/city-bus-pass-api.postman_collection.json` into Postman and run the collection with the server running.
 It covers success and failure cases (400, 401, 403, 404, 409) for every endpoint. The Auth folder runs first and saves the tokens.
+
+## Route query endpoint (MongoDB)
+
+`GET /api/v1/routes` needs a login token and supports these query parameters together:
+
+| Parameter | Meaning | Example |
+|---|---|---|
+| search | Case-insensitive search on stop name, route name or route number | `search=ameer` |
+| depot | Depot name, case-insensitive | `depot=Hyderabad Depot` |
+| bus_type | ordinary, express or ac | `bus_type=express` |
+| sort | route_number, length_km, -length_km, first_departure, -first_departure | `sort=-length_km` |
+| page, limit | Pagination (limit 1 to 100, default 10) | `page=2&limit=5` |
+
+The response is `{ items, pagination: { page, limit, total, pages } }` inside `data`.
+
+## Phase 2 notes
+
+The SQLite version is kept in the tag `v1-sqlite`. This version stores users, stops, routes, route stops, buses, applications and passes in MongoDB with Mongoose schemas. Route stops reference both routes and stops with ObjectIds and use `populate`.
+
+Tests: the Postman collection in `postman-export` has 239 tests (success and failure cases, role checks, query endpoint) and all pass.

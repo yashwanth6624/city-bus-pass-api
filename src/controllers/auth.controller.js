@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const db = require('../config/db');
+const { User } = require('../models');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success, created } = require('../utils/response');
@@ -21,15 +21,10 @@ exports.register = asyncHandler(async (req, res) => {
   failIfErrors(errors);
 
   const email = b.email.trim().toLowerCase();
-  if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
-    throw new ApiError(409, 'Email already registered');
-  }
+  if (await User.exists({ email })) throw new ApiError(409, 'Email already registered');
 
-  const hash = await bcrypt.hash(b.password, 10);
-  const info = db
-    .prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(b.name.trim(), email, hash, 'commuter');
-  const user = db.prepare('SELECT id, name, email, role FROM users WHERE id = ?').get(info.lastInsertRowid);
+  const password_hash = await bcrypt.hash(b.password, 10);
+  const user = await User.create({ name: b.name.trim(), email, password_hash, role: 'commuter' });
   created(res, user, 'Registered');
 });
 
@@ -40,16 +35,16 @@ exports.login = asyncHandler(async (req, res) => {
   checkString(b, 'password', errors, { required: true, max: 72 });
   failIfErrors(errors);
 
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(b.email.trim().toLowerCase());
+  const user = await User.findOne({ email: b.email.trim().toLowerCase() });
   const ok = user && (await bcrypt.compare(b.password, user.password_hash));
   if (!ok) throw new ApiError(401, 'Invalid email or password');
 
-  const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ id: String(user._id), role: user.role }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '1h'
   });
   success(
     res,
-    { token, user: { id: user.id, name: user.name, email: user.email, role: user.role } },
+    { token, user: { id: String(user._id), name: user.name, email: user.email, role: user.role } },
     'Login successful'
   );
 });

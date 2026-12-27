@@ -1,12 +1,16 @@
 const ApiError = require('./ApiError');
 
-const parseId = (value) => {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) {
-    throw new ApiError(400, 'Id must be a positive whole number');
+const OBJECT_ID = /^[a-f\d]{24}$/i;
+
+// MongoDB ids are 24 character hex strings
+const parseObjectId = (value) => {
+  if (typeof value !== 'string' || !OBJECT_ID.test(value)) {
+    throw new ApiError(400, 'Id is not valid');
   }
-  return id;
+  return value;
 };
+
+const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const isEmpty = (value) => value === undefined || value === null || value === '';
 
@@ -63,8 +67,29 @@ const checkTime = (body, field, errors, { required = false } = {}) => {
   }
 };
 
+const checkObjectId = (body, field, errors, { required = false } = {}) => {
+  const value = body[field];
+  if (isEmpty(value)) {
+    if (required) errors.push(field + ' is required');
+    return;
+  }
+  if (typeof value !== 'string' || !OBJECT_ID.test(value)) {
+    errors.push(field + ' must be a valid id');
+  }
+};
+
 const failIfErrors = (errors) => {
   if (errors.length) throw new ApiError(400, 'Validation failed', errors);
 };
 
-module.exports = { parseId, checkString, checkEnum, checkNumber, checkTime, failIfErrors };
+module.exports = {
+  parseObjectId,
+  parseId: parseObjectId,
+  escapeRegex,
+  checkString,
+  checkEnum,
+  checkNumber,
+  checkTime,
+  checkObjectId,
+  failIfErrors
+};
