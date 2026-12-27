@@ -12,8 +12,7 @@ Requirements: Node.js 20 or newer and npm.
 
 1. Clone the repository and open the folder.
 2. Install packages: `npm install`
-3. If npm reports blocked install scripts for `bcrypt` or `better-sqlite3`, run:
-   `npm install-scripts approve bcrypt better-sqlite3` and then `npm rebuild bcrypt better-sqlite3`
+3. The packages bcrypt and better-sqlite3 ship prebuilt binaries, so no C++ build tools are needed. The included .npmrc file turns off install scripts, so npm install works on a clean machine.
 4. Copy `.env.example` to `.env` and set your own `JWT_SECRET`.
 5. Create the staff accounts (public registration only creates commuters):
    - `node src/utils/seedUser.js "Admin User" admin@buspass.com Admin@12345 admin`
